@@ -31,6 +31,100 @@ body{font-family:'Harabara Mais',Inter,ui-sans-serif,system-ui,-apple-system,'Se
 .eyebrow,.hero h1,.section h2,.cta h2,.btn,.card h3,.step h3,.num,.rating,.footer strong{font-weight:900}
 .hero p,.section-head p,.card p,.step p,.cta p,.footer,.tracking-result,.track-step,.links,.admin-input{font-weight:700}
 </style>
+<style id="hardfix-card-interactions">
+/* Interacciones sutiles para las tarjetas de la web */
+.card,
+.value-card,
+.work-tile,
+.step,
+.faq-list details {
+  position: relative;
+  transition:
+    transform .28s cubic-bezier(.2,.7,.25,1),
+    border-color .28s ease,
+    box-shadow .28s ease,
+    background-color .28s ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover,
+  .value-card:hover,
+  .work-tile:hover,
+  .step:hover,
+  .faq-list details:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255, 48, 40, .48);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, .28), 0 0 24px rgba(225, 6, 0, .10);
+  }
+
+  .card:hover {
+    background: linear-gradient(145deg, #15171d, #111318 78%);
+  }
+
+  .card:hover .icon {
+    transform: translateY(-3px) scale(1.045);
+    border-color: rgba(255, 48, 40, .55);
+    box-shadow: 0 0 25px rgba(225, 6, 0, .20), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+
+  .card:hover .icon svg {
+    animation: hardfix-icon-nudge .48s ease both;
+  }
+
+  .value-card:hover .value-icon {
+    transform: scale(1.08) rotate(-4deg);
+    box-shadow: 0 0 18px rgba(225, 6, 0, .22);
+  }
+
+  .work-tile:hover .work-art img {
+    transform: scale(1.045);
+  }
+
+  .work-art img {
+    transition: transform .5s cubic-bezier(.2,.7,.25,1);
+  }
+
+  .step:hover .num {
+    text-shadow: 0 0 14px rgba(225, 6, 0, .45);
+  }
+}
+
+.icon,
+.value-icon {
+  transition:
+    transform .28s cubic-bezier(.2,.7,.25,1),
+    border-color .28s ease,
+    box-shadow .28s ease,
+    background .28s ease;
+}
+
+.faq-list details[open] {
+  border-color: rgba(255, 48, 40, .34);
+  box-shadow: 0 8px 24px rgba(225, 6, 0, .07);
+}
+
+@keyframes hardfix-icon-nudge {
+  0% { transform: rotate(0) scale(1); }
+  45% { transform: rotate(-5deg) scale(1.08); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .value-card,
+  .work-tile,
+  .step,
+  .faq-list details,
+  .icon,
+  .value-icon,
+  .work-art img {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+</style>
 </head>
 <body><main id="app">
 <div class="wrap"><nav class="nav"><a class="brand" href="#inicio">Hard<span>Fix</span></a><div class="links"><a href="#servicios">Servicios</a><a href="#elegi-solucion">¿Qué necesitás?</a><a href="#proceso">Cómo trabajamos</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a><button class="btn" type="button" id="loginButton">Iniciar sesión</button></div><a class="btn primary mobile" href="https://wa.me/5491156453844?text=Hola%20HardFix%2C%20quiero%20consultar%20por%20un%20servicio.">WhatsApp</a></nav></div>
