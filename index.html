@@ -343,6 +343,41 @@ button,.btn{touch-action:manipulation;min-height:44px}
 #admin [data-admin-view="precios"] .price-admin-row button{white-space:nowrap}
 @media(max-width:720px){#admin [data-admin-view="precios"] #priceForm{grid-template-columns:1fr!important}#admin [data-admin-view="precios"] #priceForm button{width:100%}}
 </style>
+
+<style id="hardfix-hero-full-bleed">
+/* Portada a todo el ancho del navegador, manteniendo el contenido alineado. */
+#inicio.hero{
+  width:100vw;
+  max-width:none;
+  margin-left:calc(50% - 50vw);
+  margin-right:0;
+  padding-left:max(24px, calc((100vw - 1280px) / 2));
+  padding-right:max(24px, calc((100vw - 1280px) / 2));
+  min-height:calc(100vh - 74px);
+  min-height:calc(100svh - 74px);
+  border-radius:0;
+  background-size:cover;
+  background-position:center center;
+}
+@media(max-width:820px){
+  #inicio.hero{
+    min-height:calc(100vh - 74px);
+    min-height:calc(100svh - 74px);
+    padding-left:24px;
+    padding-right:24px;
+    background-position:62% center;
+  }
+}
+@media(max-width:560px){
+  #inicio.hero{
+    min-height:calc(100vh - 66px);
+    min-height:calc(100svh - 66px);
+    padding-left:18px;
+    padding-right:18px;
+    background-position:61% center;
+  }
+}
+</style>
 </head>
 <body><main id="app">
 <div class="wrap"><nav class="nav"><a class="brand" href="#inicio">Hard<span>Fix</span></a><div class="links"><a href="#servicios">Servicios</a><a href="#elegi-solucion">¿Qué necesitás?</a><a href="#proceso">Cómo trabajamos</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a><button class="btn" id="loginButton" type="button">Iniciar sesión</button></div><a class="btn primary mobile" href="https://wa.me/5491156453844?text=Hola%20HardFix%2C%20quiero%20consultar%20por%20un%20servicio.">WhatsApp</a></nav></div>
