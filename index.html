@@ -798,22 +798,27 @@ document.getElementById('pdfBudget').addEventListener('click',()=>makePdf('budge
   const filter=document.getElementById('ordersStatusFilter');
   filter?.addEventListener('change',()=>{const value=filter.value;document.querySelectorAll('#ordersList .hf-order-card').forEach(card=>card.style.display=!value||card.dataset.orderStatus===value?'':'none')});
   const editHeading=newView.firstElementChild;
+  let editModal=null;
   window.hardfixOpenInlineEditor=()=>{
-    const list=orders.querySelector('#ordersList');
-    if(formShell.parentElement!==orders){orders.insertBefore(formShell,list||null);}
-    formShell.classList.add('hf-inline-editing');
-    if(editHeading){editHeading.querySelector('.eyebrow').textContent='Edición de orden existente';editHeading.querySelector('h3').textContent='Editar reparación cargada';editHeading.querySelector('p').textContent='Modificá los datos de esta orden directamente desde Órdenes cargadas. Al guardar, el formulario volverá a quedar disponible para nuevas reparaciones.';orders.insertBefore(editHeading,formShell);}
-    formShell.style.width='100%';formShell.style.maxWidth='none';formShell.style.margin='0 0 24px';
-    const cancel=document.getElementById('hfCancelInlineEdit');
-    if(!cancel){const actions=document.createElement('div');actions.id='hfCancelInlineEdit';actions.style.cssText='display:flex;justify-content:flex-end;margin:0 0 12px';actions.innerHTML='<button class="btn" type="button">Cerrar edición</button>';actions.querySelector('button').onclick=()=>{if(confirm('¿Cerrar la edición sin guardar los cambios?')){if(typeof limpiarFormulario==='function')limpiarFormulario();window.hardfixReturnFormToNew();}};formShell.insertBefore(actions,formShell.firstChild);}
-    formShell.scrollIntoView({behavior:'smooth',block:'start'});
+    if(!editModal){
+      editModal=document.createElement('div');editModal.id='hfOrderEditModal';
+      editModal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);backdrop-filter:blur(5px);display:flex;align-items:flex-start;justify-content:center;padding:22px;overflow-y:auto';
+      const panel=document.createElement('div');panel.style.cssText='width:min(1180px,100%);margin:auto;background:var(--bg,#111);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,3vw,30px);box-shadow:0 30px 90px rgba(0,0,0,.6)';
+      const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px';
+      top.innerHTML='<div><span class="eyebrow">Edición de orden existente</span><h3 style="font-size:25px;margin:7px 0 0">Editar reparación</h3></div><button class="btn" type="button" id="hfCloseEditModal">Cerrar ✕</button>';
+      panel.appendChild(top);panel.appendChild(formShell);editModal.appendChild(panel);document.body.appendChild(editModal);
+      top.querySelector('#hfCloseEditModal').onclick=()=>{if(confirm('¿Cerrar la edición sin guardar los cambios?')){limpiarFormulario();window.hardfixReturnFormToNew();}};
+      editModal.addEventListener('click',ev=>{if(ev.target===editModal&&confirm('¿Cerrar la edición sin guardar los cambios?')){limpiarFormulario();window.hardfixReturnFormToNew();}});
+    }else if(formShell.parentElement!==editModal.querySelector('div')) editModal.querySelector('div').appendChild(formShell);
+    editModal.style.display='flex';formShell.classList.add('hf-inline-editing');
+    formShell.style.width='100%';formShell.style.maxWidth='none';formShell.style.margin='0';
+    document.body.style.overflow='hidden';
   };
   window.hardfixReturnFormToNew=()=>{
+    if(editModal){editModal.remove();editModal=null;}document.body.style.overflow='';
     if(formShell.parentElement!==newView)newView.appendChild(formShell);
-    editHeading.querySelector('.eyebrow').textContent='Alta de equipo';editHeading.querySelector('h3').textContent='Cargar una nueva reparación';editHeading.querySelector('p').textContent='Completá la ficha de recepción, el estado físico, el diagnóstico, los gastos y toda la información de la orden.';
     formShell.classList.remove('hf-inline-editing');formShell.style.width='';formShell.style.maxWidth='';formShell.style.margin='';
-    document.getElementById('hfCancelInlineEdit')?.remove();
-    showAdminView('nueva');
+    showAdminView('ordenes');
   };
   root.dataset.hfSplitReady='1';
  }
