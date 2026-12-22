@@ -750,11 +750,35 @@ async function generarPDFReparacion(o){
   $('hfPhotoDownload').addEventListener('click',()=>{if(!photo){$('hfPhotoStatus').textContent='Primero seleccioná una foto.';return}download(photoCanvas,'hardfix-publicacion-foto.png')});drawPhoto();
   const reviewCanvas=$('hfReviewCanvas'),rctx=reviewCanvas.getContext('2d');
   function wrap(ctx,text,maxWidth){const words=text.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
-  function drawReview(){const w=1080,h=1350;rctx.fillStyle='#050505';rctx.fillRect(0,0,w,h);rctx.textAlign='center';rctx.fillStyle='#fff';rctx.font='900 70px \"Harabara Mais\", Arial, sans-serif';rctx.fillText('Calificaciones de Google',w/2,190,940);
+  function drawReview(){
+   const w=1080,h=1350,logoY=1230,left=130,maxWidth=820;
+   rctx.clearRect(0,0,w,h);rctx.fillStyle='#050505';rctx.fillRect(0,0,w,h);
+   rctx.textAlign='center';rctx.fillStyle='#fff';rctx.font='900 70px "Harabara Mais", Arial, sans-serif';rctx.fillText('Calificaciones de Google',w/2,190,940);
    const stars=Number($('hfReviewStars').value)||5;rctx.font='bold 94px Arial,sans-serif';rctx.fillStyle='#ffc21a';rctx.fillText('★'.repeat(stars)+'☆'.repeat(5-stars),w/2,360);
-   const name=$('hfReviewName').value.trim()||'Nombre del cliente';rctx.textAlign='left';rctx.fillStyle='#fff';rctx.font='italic 700 66px \"Harabara Mais\", Arial, sans-serif';let nameLines=wrap(rctx,name,820);let y=590;nameLines.slice(0,2).forEach(line=>{rctx.fillText(line,145,y);y+=76});
-   const review=$('hfReviewText').value.trim()||'El comentario de tu cliente aparecerá acá.';rctx.font='italic 700 48px \"Harabara Mais\", Arial, sans-serif';rctx.fillStyle='#f1f1f1';const lines=wrap(rctx,'“'+review+'”',820);y+=8;const maxLines=8;lines.slice(0,maxLines).forEach(line=>{rctx.fillText(line,145,y);y+=64});if(lines.length>maxLines){rctx.font='34px Arial';rctx.fillStyle='#aaa';rctx.fillText('…',145,y)}
-   rctx.textAlign='center';rctx.fillStyle='#fff';rctx.font='900 154px \\"Harabara Mais\\", Arial, sans-serif';rctx.fillText('HardFix',w/2,1230);
+
+   const name=$('hfReviewName').value.trim()||'Nombre del cliente';
+   const review=$('hfReviewText').value.trim()||'El comentario de tu cliente aparecerá acá.';
+   const nameMaxY=575,contentBottom=logoY-155;
+   let nameSize=66,nameLines=[],nameLineHeight=0;
+   do{rctx.font=`italic 700 ${nameSize}px "Harabara Mais", Arial, sans-serif`;nameLines=wrap(rctx,name,maxWidth);nameLineHeight=Math.round(nameSize*1.16);if(nameLines.length*nameLineHeight<=105||nameSize<=38)break;nameSize-=2}while(nameSize>=38);
+   let reviewSize=48,reviewLines=[],reviewLineHeight=0,reviewStart=nameMaxY+nameLines.length*nameLineHeight+22;
+   do{
+    rctx.font=`italic 700 ${reviewSize}px "Harabara Mais", Arial, sans-serif`;
+    reviewLines=wrap(rctx,'“'+review+'”',maxWidth);
+    reviewLineHeight=Math.round(reviewSize*1.32);
+    if(reviewStart+reviewLines.length*reviewLineHeight<=contentBottom||reviewSize<=27)break;
+    reviewSize-=2;
+   }while(reviewSize>=27);
+   // Si el comentario es muy extenso, reduce progresivamente el cuerpo para que entre completo.
+   if(reviewStart+reviewLines.length*reviewLineHeight>contentBottom){
+    reviewSize=25;rctx.font=`italic 700 ${reviewSize}px "Harabara Mais", Arial, sans-serif`;
+    reviewLines=wrap(rctx,'“'+review+'”',maxWidth);reviewLineHeight=33;
+   }
+   rctx.textAlign='left';rctx.fillStyle='#fff';rctx.font=`italic 700 ${nameSize}px "Harabara Mais", Arial, sans-serif`;
+   let y=nameMaxY;nameLines.forEach(line=>{rctx.fillText(line,left,y,maxWidth);y+=nameLineHeight});
+   y+=22;rctx.fillStyle='#f1f1f1';rctx.font=`italic 700 ${reviewSize}px "Harabara Mais", Arial, sans-serif`;
+   reviewLines.forEach(line=>{rctx.fillText(line,left,y,maxWidth);y+=reviewLineHeight});
+   rctx.textAlign='center';rctx.fillStyle='#fff';rctx.font='900 154px "Harabara Mais", Arial, sans-serif';rctx.fillText('HardFix',w/2,logoY);
   }
   ['hfReviewName','hfReviewText','hfReviewStars'].forEach(id=>$(id).addEventListener('input',drawReview));$('hfReviewDownload').addEventListener('click',()=>download(reviewCanvas,'hardfix-resena-google.png'));drawReview();
   if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('900 154px \"Harabara Mais\"'),document.fonts.load('700 48px \"Harabara Mais\"'),document.fonts.load('italic 700 66px \"Harabara Mais\"')]).then(()=>{drawPhoto();drawReview()}).catch(()=>{drawPhoto();drawReview()})}
